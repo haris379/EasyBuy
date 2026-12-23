@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 
 import api from "../api/axios";
 import LoadingBar from "../components/LoadingBar";
@@ -6,32 +6,36 @@ import LoadingBar from "../components/LoadingBar";
 import { increment } from "../reduxStore/cartSlice";
 import { useAppDispatch, useAppSelector } from "../reduxStore/reduxHooks.ts";
 import { setLoading } from "../reduxStore/loadingSlice.ts";
+import {
+  setProducts,
+  setCategory,
+  setProductLoading,
+} from "../reduxStore/productsSlice.ts";
 
 interface HomeProps {
   loadCart: () => void;
 }
 
 const Home = ({ loadCart }: HomeProps) => {
-  const [products, setProducts] = useState([]);
-  const [category, setCategory] = useState([]);
   const token = localStorage.getItem("token");
-  
+
   const userId = useAppSelector((state) => state.user.userId);
+  const products = useAppSelector((state) => state.products.products);
   const userCart: any = useAppSelector((state) => state.userCart.userCart);
-  const loading = useAppSelector((state) => state.loadingSlice.loading);
+  const category: any = useAppSelector((state) => state.products.categories);
+  const isProductsLoading = useAppSelector((state) => state.products.loading);
 
   const dispatch = useAppDispatch();
 
   const loadProducts = async () => {
-    dispatch(setLoading(true));
+    dispatch(setProductLoading(true));
     try {
       const response = await api.get("/product");
-
-      setProducts(response.data.products);
+      dispatch(setProducts(response.data.products));
     } catch (error: any) {
       console.log(error.response?.data?.message || "An error occurred");
     } finally {
-      setLoading(false);
+      dispatch(setProductLoading(false));
     }
   };
 
@@ -39,7 +43,7 @@ const Home = ({ loadCart }: HomeProps) => {
     dispatch(setLoading(true));
     try {
       const response = await api.get("/product/allCategories");
-      setCategory(response.data.categories);
+      dispatch(setCategory(response.data.categories));
     } catch (error: any) {
       console.error(
         error.response?.data?.message || "Error filtering products",
@@ -54,13 +58,13 @@ const Home = ({ loadCart }: HomeProps) => {
     try {
       if (!selectedcat) {
         const response = await api.get("/product");
-        setProducts(response.data.products);
+        dispatch(setProducts(response.data.products));
         return;
       }
       const response = await api.get(
         `/product/categories?category=${encodeURIComponent(selectedcat)}`,
       );
-      setProducts(response.data.products);
+      dispatch(setProducts(response.data.products));
     } catch (error: any) {
       console.error(
         error.response?.data?.message || "Error filtering products",
@@ -103,7 +107,7 @@ const Home = ({ loadCart }: HomeProps) => {
       >
         <select className=" border p-2 input-field sm:w-52">
           <option value="">All Categories</option>
-          {category.map((cat) => (
+          {category.map((cat: any) => (
             <option value={cat} key={cat}>
               {cat}
             </option>
@@ -111,7 +115,7 @@ const Home = ({ loadCart }: HomeProps) => {
         </select>
       </div>
 
-      {loading ? (
+      {isProductsLoading ? (
         <div className="text-center flex justify-center items-center">
           <LoadingBar />
         </div>
