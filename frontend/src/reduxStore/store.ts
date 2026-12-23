@@ -3,6 +3,7 @@ import cartReducer from "./cartSlice";
 import userCartReducer from "./userCartSlice";
 import loadingReducer from "./loadingSlice";
 import userReducer from "./userSlice";
+import productsReducer from "./productsSlice";
 
 export const store = configureStore({
   reducer: {
@@ -10,6 +11,7 @@ export const store = configureStore({
     userCart: userCartReducer,
     loadingSlice: loadingReducer,
     user: userReducer,
+    products: productsReducer,
   },
 });
 export type RootState = ReturnType<typeof store.getState>;
