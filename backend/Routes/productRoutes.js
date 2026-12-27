@@ -10,7 +10,7 @@ import {
 } from "../controller/productController.js";
 
 import adminOnly from "../middleware/adminMiddleware.js";
-import { restrictToLoginUsersOnly } from "../middleware/auth.js";
+import authMiddle from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
@@ -21,13 +21,13 @@ router.get("/", getAllProducts);
 router.get("/:id", getProduct);
 
 // Admin Routes
-router.post("/add-product", restrictToLoginUsersOnly, adminOnly, addProduct);
+router.post("/add-product", authMiddle, adminOnly, addProduct);
 router.delete(
   "/delete/:id",
-  restrictToLoginUsersOnly,
+  authMiddle,
   adminOnly,
   deleteProduct,
 );
-router.put("/update/:id", restrictToLoginUsersOnly, adminOnly, updateProduct);
+router.put("/update/:id", authMiddle, adminOnly, updateProduct);
 
 export default router;
