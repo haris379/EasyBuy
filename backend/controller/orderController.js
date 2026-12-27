@@ -28,13 +28,13 @@ export const createOrder = async (req, res) => {
       });
     }
 
-    // for (const item of validItems) {
-    //   if (item.productId.stock < item.quantity) {
-    //     return res.status(400).json({
-    //       message: `Not enough stock for ${item.productId.title}`,
-    //     });
-    //   }
-    // }
+    for (const item of validItems) {
+      if (item.productId.stock < item.quantity) {
+        return res.status(400).json({
+          message: `Not enough stock for ${item.productId.title}`,
+        });
+      }
+    }
 
     const lowStock = [];
     for (const item of validItems) {
