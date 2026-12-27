@@ -36,15 +36,15 @@ export const createOrder = async (req, res) => {
       }
     }
 
-    const lowStock = [];
+    const stock = [];
     for (const item of validItems) {
       const product = await Product.findByIdAndUpdate(
         item.productId._id,
         { $inc: { stock: -item.quantity } },
         { returnDocument: "after" },
       );
-      if (product && product.stock < 10) {
-        lowStock.push({ title: product.title, stock: product.stock });
+      if (product) {
+        stock.push({ title: product.title, stock: product.stock });
       }
     }
 
@@ -96,7 +96,7 @@ export const createOrder = async (req, res) => {
           totalAmount: total,
           paymentMethod: order.paymentMethod,
           status: order.status,
-          lowStock,
+          stock,
         }),
       });
 
