@@ -36,6 +36,36 @@ export const createOrder = async (req, res) => {
       }
     }
 
+    // const stock = [];
+    // for (const item of validItems) {
+    //   const product = await Product.findByIdAndUpdate(
+    //     item.productId._id,
+    //     { $inc: { stock: -item.quantity } },
+    //     { returnDocument: "after" },
+    //   );
+    //   if (product) {
+    //     stock.push({ title: product.title, stock: product.stock });
+    //   }
+    // }
+
+    // const orderItems = cart.items.map((item) => ({
+    //   productId: item.productId?._id,
+    //   title: item.productId?.title,
+    //   quantity: Number(item.quantity),
+    //   price: Number(item.productId.price),
+    // }));
+
+    const orderItems = validItems.map((item) => ({
+      productId: item.productId._id,
+      title: item.productId.title,
+      quantity: Number(item.quantity),
+      price: Number(item.productId.price),
+    }));
+
+    const total = orderItems.reduce((total, item) => {
+      return total + item.quantity * item.price;
+    }, 0);
+
     const stock = [];
     for (const item of validItems) {
       const product = await Product.findByIdAndUpdate(
@@ -47,26 +77,6 @@ export const createOrder = async (req, res) => {
         stock.push({ title: product.title, stock: product.stock });
       }
     }
-
-    // const orderItems = cart.items.map((item) => ({
-    const orderItems = validItems.map((item) => ({
-      productId: item.productId?._id,
-      title: item.productId?.title,
-      quantity: Number(item.quantity),
-      price: Number(item.productId.price),
-    }));
-    const total = orderItems.reduce((total, item) => {
-      return total + item.quantity * item.price;
-    }, 0);
-
-    // for (const item of cart.items) {
-    //   await Product.findByIdAndUpdate(item.productId._id, {
-    //     $inc: {
-    //       stock: -item.quantity,
-    //     },
-    //   });
-    // }
-
     const order = await Order.create({
       userId,
       items: orderItems,
