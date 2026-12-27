@@ -36,4 +36,8 @@ if (!process.env.VERCEL) {
   app.listen(port, () => console.log(`Server is running on Port ${port}`));
 }
 
+app.get("/", (req, res) => {
+  res.send("Backend Running");
+});
+
 export default app;
