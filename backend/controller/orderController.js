@@ -27,7 +27,15 @@ export const createOrder = async (req, res) => {
         message: "Products in your cart are no longer available",
       });
     }
-    // Manage stock
+
+    // for (const item of validItems) {
+    //   if (item.productId.stock < item.quantity) {
+    //     return res.status(400).json({
+    //       message: `Not enough stock for ${item.productId.title}`,
+    //     });
+    //   }
+    // }
+
     const lowStock = [];
     for (const item of validItems) {
       const product = await Product.findByIdAndUpdate(
@@ -39,7 +47,9 @@ export const createOrder = async (req, res) => {
         lowStock.push({ title: product.title, stock: product.stock });
       }
     }
-    const orderItems = cart.items.map((item) => ({
+
+    // const orderItems = cart.items.map((item) => ({
+    const orderItems = validItems.map((item) => ({
       productId: item.productId?._id,
       title: item.productId?.title,
       quantity: Number(item.quantity),
@@ -49,13 +59,13 @@ export const createOrder = async (req, res) => {
       return total + item.quantity * item.price;
     }, 0);
 
-    for (const item of cart.items) {
-      await Product.findByIdAndUpdate(item.productId._id, {
-        $inc: {
-          stock: -item.quantity,
-        },
-      });
-    }
+    // for (const item of cart.items) {
+    //   await Product.findByIdAndUpdate(item.productId._id, {
+    //     $inc: {
+    //       stock: -item.quantity,
+    //     },
+    //   });
+    // }
 
     const order = await Order.create({
       userId,
