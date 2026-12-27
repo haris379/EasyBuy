@@ -36,9 +36,28 @@ export const createOrder = async (req, res) => {
       }
     }
 
-    const orderItems = cart.items.map((item) => ({
-      productId: item.productId?._id,
-      title: item.productId?.title,
+    // const stock = [];
+    // for (const item of validItems) {
+    //   const product = await Product.findByIdAndUpdate(
+    //     item.productId._id,
+    //     { $inc: { stock: -item.quantity } },
+    //     { returnDocument: "after" },
+    //   );
+    //   if (product) {
+    //     stock.push({ title: product.title, stock: product.stock });
+    //   }
+    // }
+
+    // const orderItems = cart.items.map((item) => ({
+    //   productId: item.productId?._id,
+    //   title: item.productId?.title,
+    //   quantity: Number(item.quantity),
+    //   price: Number(item.productId.price),
+    // }));
+
+    const orderItems = validItems.map((item) => ({
+      productId: item.productId._id,
+      title: item.productId.title,
       quantity: Number(item.quantity),
       price: Number(item.productId.price),
     }));
@@ -47,6 +66,17 @@ export const createOrder = async (req, res) => {
       return total + item.quantity * item.price;
     }, 0);
 
+    const stock = [];
+    for (const item of validItems) {
+      const product = await Product.findByIdAndUpdate(
+        item.productId._id,
+        { $inc: { stock: -item.quantity } },
+        { returnDocument: "after" },
+      );
+      if (product) {
+        stock.push({ title: product.title, stock: product.stock });
+      }
+    }
     const order = await Order.create({
       userId,
       items: orderItems,
@@ -57,7 +87,7 @@ export const createOrder = async (req, res) => {
 
     await Cart.findOneAndUpdate({ userId }, { items: [] });
 
-
+    // Send order details to n8n
     try {
       const response = await fetch(process.env.N8N_ORDER_WEBHOOK_URL, {
         method: "POST",
@@ -76,6 +106,7 @@ export const createOrder = async (req, res) => {
           totalAmount: total,
           paymentMethod: order.paymentMethod,
           status: order.status,
+          stock,
         }),
       });
 
