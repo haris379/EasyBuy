@@ -63,6 +63,34 @@ export const createOrder = async (req, res) => {
 
     await Cart.findOneAndUpdate({ userId }, { items: [] });
 
+    // Send order details to n8n
+    try {
+      const response = await fetch(process.env.N8N_ORDER_WEBHOOK_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-webhook-secret": process.env.N8N_WEBHOOK_SECRET,
+        },
+        body: JSON.stringify({
+          event: "new_order",
+          orderId: order._id,
+          customer: {
+            name: user.name,
+            email: user.email,
+          },
+          items: orderItems,
+          totalAmount: total,
+          paymentMethod: order.paymentMethod,
+          status: order.status,
+        }),
+      });
+
+      if (!response.ok) {
+        console.error("n8n webhook failed:", response.status);
+      }
+    } catch (error) {
+      console.error("n8n notification error:", error.message);
+    }
     await sendOrderEmail(
       user.email,
       user.name,
@@ -71,7 +99,6 @@ export const createOrder = async (req, res) => {
       total,
       order.paymentMethod,
     );
-    await order.save();
     return res.status(200).json({
       message: "Order placed",
       order,
