@@ -36,25 +36,6 @@ export const createOrder = async (req, res) => {
       }
     }
 
-    // const stock = [];
-    // for (const item of validItems) {
-    //   const product = await Product.findByIdAndUpdate(
-    //     item.productId._id,
-    //     { $inc: { stock: -item.quantity } },
-    //     { returnDocument: "after" },
-    //   );
-    //   if (product) {
-    //     stock.push({ title: product.title, stock: product.stock });
-    //   }
-    // }
-
-    // const orderItems = cart.items.map((item) => ({
-    //   productId: item.productId?._id,
-    //   title: item.productId?.title,
-    //   quantity: Number(item.quantity),
-    //   price: Number(item.productId.price),
-    // }));
-
     const orderItems = validItems.map((item) => ({
       productId: item.productId._id,
       title: item.productId.title,
